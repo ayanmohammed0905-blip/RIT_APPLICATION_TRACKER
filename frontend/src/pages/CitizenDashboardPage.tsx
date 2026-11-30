@@ -6,11 +6,12 @@ import {
   Clock,
   FilePlus2,
   FileText,
-  Loader2,
+  RotateCcw,
   Search,
 } from "lucide-react";
 import { applicationsApi, departmentsApi, statsApi } from "../api/endpoints";
 import { extractApiError } from "../api/client";
+import { CitizenDashboardSkeleton } from "../components/Skeleton";
 import { SlaBadge } from "../components/SlaBadge";
 import { StatusBadge } from "../components/StatusBadge";
 import type {
@@ -198,21 +199,32 @@ export function CitizenDashboardPage() {
       ) : null}
 
       {isLoading ? (
-        <div className="flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900/40 py-14 text-sm text-slate-400">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin text-sky-400" />
-          Loading your RTI applications...
-        </div>
+        <CitizenDashboardSkeleton />
       ) : applications.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/30 p-10 text-center">
           <p className="text-base font-medium text-slate-200">
-            No RTI applications found
+            {search || statusFilter
+              ? "No RTI applications match your filters"
+              : "No RTI applications found"}
           </p>
           <p className="mt-1 text-sm text-slate-400">
             {search || statusFilter
-              ? "Try clearing your search or status filter."
+              ? "Adjust your search terms or clear active filters to view all filed requests."
               : "Submit your first Right to Information request to get started."}
           </p>
-          {!search && !statusFilter ? (
+          {search || statusFilter ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setStatusFilter("");
+              }}
+              className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Clear Filters
+            </button>
+          ) : (
             <Link
               to="/citizen/new"
               className="mt-4 inline-flex items-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400"
@@ -220,7 +232,7 @@ export function CitizenDashboardPage() {
               <FilePlus2 className="h-4 w-4" />
               File New RTI
             </Link>
-          ) : null}
+          )}
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">

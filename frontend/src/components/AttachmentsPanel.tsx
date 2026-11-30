@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { applicationsApi } from "../api/endpoints";
 import { extractApiError } from "../api/client";
+import { useToast } from "../context/ToastContext";
 import type { Attachment } from "../types";
 import { formatBytes, formatDateTime } from "../utils/format";
 
@@ -25,6 +26,7 @@ export function AttachmentsPanel({
   attachments,
   onUploaded,
 }: AttachmentsPanelProps) {
+  const toast = useToast();
   const [isUploading, setIsUploading] = useState(false);
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +38,9 @@ export function AttachmentsPanel({
 
     setError(null);
     if (file.size > MAX_BYTES) {
-      setError("File exceeds the 10 MB maximum upload size.");
+      const msg = "File exceeds the 10 MB maximum upload size.";
+      setError(msg);
+      toast.error(msg);
       return;
     }
 
@@ -44,8 +48,11 @@ export function AttachmentsPanel({
     try {
       const created = await applicationsApi.uploadAttachment(applicationId, file);
       onUploaded(created);
+      toast.success(`Uploaded "${created.original_filename}".`);
     } catch (err) {
-      setError(extractApiError(err));
+      const msg = extractApiError(err);
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsUploading(false);
     }
@@ -56,8 +63,11 @@ export function AttachmentsPanel({
     setDownloadingId(att.id);
     try {
       await applicationsApi.downloadAttachment(att.id, att.original_filename);
+      toast.info(`Downloading "${att.original_filename}".`);
     } catch (err) {
-      setError(extractApiError(err));
+      const msg = extractApiError(err);
+      setError(msg);
+      toast.error(msg);
     } finally {
       setDownloadingId(null);
     }

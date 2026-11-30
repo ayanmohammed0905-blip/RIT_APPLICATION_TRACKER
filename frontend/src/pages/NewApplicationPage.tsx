@@ -9,12 +9,14 @@ import {
 } from "lucide-react";
 import { applicationsApi, departmentsApi } from "../api/endpoints";
 import { extractApiError } from "../api/client";
+import { useToast } from "../context/ToastContext";
 import type { Department } from "../types";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
 export function NewApplicationPage() {
   const navigate = useNavigate();
+  const toast = useToast();
 
   const [departments, setDepartments] = useState<Department[]>([]);
   const [departmentId, setDepartmentId] = useState<string>("");
@@ -85,9 +87,14 @@ export function NewApplicationPage() {
         await applicationsApi.uploadAttachment(created.id, initialFile);
       }
 
+      toast.success(
+        `RTI application ${created.reference_number} filed successfully.`
+      );
       navigate(`/applications/${created.id}`, { replace: true });
     } catch (err) {
-      setError(extractApiError(err));
+      const msg = extractApiError(err);
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }

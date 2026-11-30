@@ -7,11 +7,12 @@ import {
   FileSearch,
   Flame,
   Inbox,
-  Loader2,
+  RotateCcw,
   Search,
 } from "lucide-react";
 import { applicationsApi, departmentsApi, statsApi } from "../api/endpoints";
 import { extractApiError } from "../api/client";
+import { StaffQueueSkeleton } from "../components/Skeleton";
 import { SlaBadge } from "../components/SlaBadge";
 import { StatusBadge } from "../components/StatusBadge";
 import { useAuth } from "../context/AuthContext";
@@ -252,13 +253,34 @@ export function StaffDashboardPage() {
       ) : null}
 
       {isLoading ? (
-        <div className="flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900/40 py-14 text-sm text-slate-400">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin text-sky-400" />
-          Loading case queue...
-        </div>
+        <StaffQueueSkeleton />
       ) : applications.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/30 p-10 text-center text-sm text-slate-400">
-          No applications match the active filters.
+        <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/30 p-10 text-center">
+          <p className="text-base font-medium text-slate-200">
+            {search || statusFilter || departmentFilter || overdueOnly
+              ? "No RTI applications match your filters"
+              : "No RTI applications in this queue"}
+          </p>
+          <p className="mt-1 text-sm text-slate-400">
+            {search || statusFilter || departmentFilter || overdueOnly
+              ? "Try resetting your search, department, status, or overdue filter."
+              : "New applications routed to your queue will appear here."}
+          </p>
+          {search || statusFilter || departmentFilter || overdueOnly ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setStatusFilter("");
+                setDepartmentFilter("");
+                setOverdueOnly(false);
+              }}
+              className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Clear Filters
+            </button>
+          ) : null}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">

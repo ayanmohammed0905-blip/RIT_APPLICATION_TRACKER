@@ -14,10 +14,12 @@ import {
 import { applicationsApi, usersApi } from "../api/endpoints";
 import { extractApiError } from "../api/client";
 import { AttachmentsPanel } from "../components/AttachmentsPanel";
+import { ApplicationDetailSkeleton } from "../components/Skeleton";
 import { SlaBadge } from "../components/SlaBadge";
 import { StatusBadge } from "../components/StatusBadge";
 import { Timeline } from "../components/Timeline";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import type {
   ApplicationDetail,
   ApplicationStatus,
@@ -36,6 +38,7 @@ const MAX_BYTES = 10 * 1024 * 1024;
 export function ApplicationDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
+  const toast = useToast();
 
   const [detail, setDetail] = useState<ApplicationDetail | null>(null);
   const [officers, setOfficers] = useState<User[]>([]);
@@ -106,8 +109,11 @@ export function ApplicationDetailPage() {
       const validNext = VALID_STATUS_TRANSITIONS[updated.status] ?? [];
       setNextStatus(validNext[0] ?? "");
       setActionMessage("Officer assigned and citizen notified.");
+      toast.success("Officer assigned successfully.");
     } catch (err) {
-      setActionError(extractApiError(err));
+      const msg = extractApiError(err);
+      setActionError(msg);
+      toast.error(msg);
     } finally {
       setIsAssigning(false);
     }
@@ -144,11 +150,13 @@ export function ApplicationDetailPage() {
       setResponseFile(null);
       const validNext = VALID_STATUS_TRANSITIONS[updated.status] ?? [];
       setNextStatus(validNext[0] ?? "");
-      setActionMessage(
-        `Status updated to "${STATUS_LABELS[updated.status]}" and citizen notified.`
-      );
+      const successMsg = `Status updated to "${STATUS_LABELS[updated.status]}" and citizen notified.`;
+      setActionMessage(successMsg);
+      toast.success(successMsg);
     } catch (err) {
-      setActionError(extractApiError(err));
+      const msg = extractApiError(err);
+      setActionError(msg);
+      toast.error(msg);
     } finally {
       setIsUpdatingStatus(false);
     }
@@ -163,12 +171,7 @@ export function ApplicationDetailPage() {
   }
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-20 text-sm text-slate-400">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin text-sky-400" />
-        Loading application details...
-      </div>
-    );
+    return <ApplicationDetailSkeleton />;
   }
 
   if (error || !detail) {

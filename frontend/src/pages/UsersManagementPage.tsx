@@ -2,10 +2,13 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Loader2, Plus, Shield, UserPlus, Users, X } from "lucide-react";
 import { departmentsApi, usersApi } from "../api/endpoints";
 import { extractApiError } from "../api/client";
+import { StaffQueueSkeleton } from "../components/Skeleton";
+import { useToast } from "../context/ToastContext";
 import type { Department, User, UserRole } from "../types";
 import { formatDate } from "../utils/format";
 
 export function UsersManagementPage() {
+  const toast = useToast();
   const [users, setUsers] = useState<User[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [deptMap, setDeptMap] = useState<Record<number, Department>>({});
@@ -75,13 +78,16 @@ export function UsersManagementPage() {
         department_id: role === "officer" ? Number(departmentId) : null,
       });
       setShowModal(false);
+      toast.success(`Created ${role} account for ${name.trim()}.`);
       setName("");
       setEmail("");
       setPhone("");
       setPassword("");
       await loadData();
     } catch (err) {
-      setFormError(extractApiError(err));
+      const msg = extractApiError(err);
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -138,10 +144,7 @@ export function UsersManagementPage() {
       ) : null}
 
       {isLoading ? (
-        <div className="flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900/40 py-14 text-sm text-slate-400">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin text-sky-400" />
-          Loading users...
-        </div>
+        <StaffQueueSkeleton />
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
           <table className="w-full text-left text-sm">
