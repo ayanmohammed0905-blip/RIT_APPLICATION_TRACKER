@@ -4,7 +4,7 @@ A full-stack Right to Information (RTI) tracking system where **citizens** file 
 
 ## Tech Stack
 
-- **Frontend:** React (Vite) + Tailwind CSS (`/frontend`)
+- **Frontend:** React 18 + Vite + TypeScript + Tailwind CSS + Lucide Icons (`/frontend`)
 - **Backend:** FastAPI + SQLAlchemy 2.0 + Pydantic v2 + Alembic (`/backend`)
 - **Database:** MySQL 8.0
 - **Mail (Dev):** Mailpit (SMTP `:1025`, Web UI `:8025`)
@@ -42,9 +42,15 @@ rti-tracker/
 └── frontend/
     ├── Dockerfile
     ├── package.json
+    ├── tsconfig.json
     ├── tailwind.config.js
     └── src/
-        └── App.jsx        # "RTI Tracker" placeholder
+        ├── api/           # Axios client (JWT + 401 auto-logout) & typed API helpers
+        ├── components/    # AppShell, ProtectedRoute, Timeline, AttachmentsPanel, Badges
+        ├── context/       # AuthContext (user, login, register, logout)
+        ├── pages/         # Login, Register, Citizen/Staff Dashboards, Detail, Users
+        ├── types/         # TypeScript domain interfaces
+        └── utils/         # Formatting & status transition helpers
 ```
 
 ## Setup Commands (Windows PowerShell)
@@ -81,14 +87,16 @@ Make sure **Docker Desktop** is running, then open PowerShell inside the `rti-tr
    docker compose exec backend python -m app.scripts.seed
    ```
 
-6. **Run backend tests inside Docker:**
+6. **Run backend tests and frontend typecheck/build inside Docker:**
 
    ```powershell
    docker compose exec backend pytest -v
+   docker compose exec frontend npm run typecheck
+   docker compose exec frontend npm run build
    ```
 
 7. **Verify running services:**
-   - **Frontend:** http://localhost:5173
+   - **Frontend App:** http://localhost:5173
    - **Backend Swagger Docs:** http://localhost:8000/docs
    - **Health Check:** http://localhost:8000/api/v1/health
    - **Mailpit Web UI (inspect outgoing notification emails):** http://localhost:8025
@@ -96,9 +104,29 @@ Make sure **Docker Desktop** is running, then open PowerShell inside the `rti-tr
 8. **View logs or stop containers when finished:**
 
    ```powershell
-   docker compose logs -f backend
+   docker compose logs -f backend frontend
    docker compose down
    ```
+
+## Frontend Routes & Demo Walkthrough
+
+The frontend connects to `VITE_API_URL` (default `http://localhost:8000`, normalized to `/api/v1`):
+
+| Route              | Access            | Description |
+| ------------------ | ----------------- | ----------- |
+| `/login`           | Public            | Dark-mode civic login page with one-click demo credential badges |
+| `/register`        | Public            | Citizen self-registration (`name`, `email`, `phone`, `password` >= 8 chars) |
+| `/citizen`         | `citizen`         | Citizen KPI summary cards + searchable/filterable applications with SLA badges |
+| `/citizen/new`     | `citizen`         | File new RTI form (departments, BPL & urgent 48h flags, optional initial upload) |
+| `/staff`           | `officer`/`admin` | Department/system KPIs + filterable queue (`status`, `department`, `Overdue Only`) |
+| `/staff/users`     | `admin` only      | User directory with role filter and modal to provision officers/admins |
+| `/applications/:id`| Role-scoped       | Details, SLA countdown, `status_history` timeline, attachments, and staff action panels |
+
+### Demo Instructions
+1. Open http://localhost:5173/login.
+2. Click **Citizen (Aarav)** to autofill credentials and sign in, then submit a new RTI via **File New RTI**.
+3. Sign out and click **System Admin** (`admin@rti.example.com`) to inspect `/staff`, open the new RTI, and assign a department PIO (e.g., Finance PIO).
+4. Sign in as **PIO Officer (Finance)** to transition the application status with official remarks and attach a response document; inspect Mailpit at http://localhost:8025 to view the automated notification emails.
 
 ## API Endpoints (Implemented)
 
