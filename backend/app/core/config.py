@@ -51,11 +51,19 @@ class Settings(BaseSettings):
     SMTP_USERNAME: str = ""
     SMTP_PASSWORD: str = ""
     SMTP_USE_TLS: bool = False
-    SMTP_FROM_EMAIL: str = "noreply@rti.example.com"
+    SMTP_FROM: str = Field(
+        default="noreply@rtitracker.local",
+        validation_alias=AliasChoices("SMTP_FROM", "SMTP_FROM_EMAIL"),
+    )
     SMTP_FROM_NAME: str = "RTI Application Tracker"
+
+    # File Uploads
+    UPLOAD_DIR: str = "/app/uploads"
+    MAX_UPLOAD_SIZE_BYTES: int = 10 * 1024 * 1024  # 10 MB
 
     # RTI Statutory SLA Defaults
     RTI_DEFAULT_DUE_DAYS: int = 30
+    RTI_LIFE_LIBERTY_HOURS: int = 48
     RTI_FIRST_APPEAL_DAYS: int = 30
 
     @computed_field  # type: ignore[prop-decorator]

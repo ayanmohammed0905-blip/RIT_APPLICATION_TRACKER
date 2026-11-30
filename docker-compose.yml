@@ -40,11 +40,13 @@ services:
     environment:
       MYSQL_HOST: mysql
       SMTP_HOST: mailpit
+      UPLOAD_DIR: /app/uploads
       DATABASE_URL: mysql+pymysql://${MYSQL_USER:-rti_user}:${MYSQL_PASSWORD:-rti_password}@mysql:3306/${MYSQL_DATABASE:-rti_tracker}?charset=utf8mb4
     ports:
       - "8000:8000"
     volumes:
       - ./backend:/app
+      - uploads_data:/app/uploads
     depends_on:
       mysql:
         condition: service_healthy
@@ -71,3 +73,4 @@ services:
 
 volumes:
   mysql_data:
+  uploads_data:

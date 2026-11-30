@@ -3,6 +3,7 @@
 from app.models.appeal import Appeal, AppealLevel, AppealStatus
 from app.models.application import Application, ApplicationStatus
 from app.models.assignment import Assignment
+from app.models.attachment import Attachment
 from app.models.base import Base
 from app.models.department import Department
 from app.models.reply import Reply, ReplyType
@@ -16,6 +17,7 @@ __all__ = [
     "Application",
     "ApplicationStatus",
     "Assignment",
+    "Attachment",
     "Base",
     "Department",
     "Reply",

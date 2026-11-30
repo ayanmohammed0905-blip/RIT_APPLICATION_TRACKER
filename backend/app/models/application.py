@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, Enum as SAEnum, ForeignKey, String, Text
+from sqlalchemy import Boolean, DateTime, Enum as SAEnum, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin, enum_values
@@ -12,6 +12,7 @@ from app.models.base import Base, TimestampMixin, enum_values
 if TYPE_CHECKING:
     from app.models.appeal import Appeal
     from app.models.assignment import Assignment
+    from app.models.attachment import Attachment
     from app.models.department import Department
     from app.models.reply import Reply
     from app.models.status_history import StatusHistory
@@ -21,14 +22,17 @@ if TYPE_CHECKING:
 class ApplicationStatus(str, Enum):
     """Canonical lifecycle statuses for an RTI application."""
 
-    SUBMITTED = "Submitted"
-    ASSIGNED = "Assigned"
-    IN_PROGRESS = "In Progress"
-    REPLIED = "Replied"
-    REJECTED = "Rejected"
-    TRANSFERRED = "Transferred"
-    APPEALED = "Appealed"
-    CLOSED = "Closed"
+    SUBMITTED = "submitted"
+    ASSIGNED = "assigned"
+    UNDER_REVIEW = "under_review"
+    INFO_REQUESTED = "info_requested"
+    IN_PROGRESS = "in_progress"
+    REPLIED = "replied"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    TRANSFERRED = "transferred"
+    APPEALED = "appealed"
+    CLOSED = "closed"
 
 
 class Application(TimestampMixin, Base):
@@ -55,6 +59,9 @@ class Application(TimestampMixin, Base):
     )
     subject: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
+    applicant_address: Mapped[str | None] = mapped_column(Text, nullable=True)
+    is_bpl: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
+    is_urgent: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
     status: Mapped[ApplicationStatus] = mapped_column(
         SAEnum(ApplicationStatus, name="application_status_enum", values_callable=enum_values),
         default=ApplicationStatus.SUBMITTED,
@@ -94,6 +101,12 @@ class Application(TimestampMixin, Base):
         back_populates="application",
         cascade="all, delete-orphan",
         order_by="Assignment.assigned_at.desc()",
+    )
+    attachments: Mapped[list["Attachment"]] = relationship(
+        "Attachment",
+        back_populates="application",
+        cascade="all, delete-orphan",
+        order_by="Attachment.created_at.asc()",
     )
     replies: Mapped[list["Reply"]] = relationship(
         "Reply",

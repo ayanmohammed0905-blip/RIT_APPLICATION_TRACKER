@@ -13,5 +13,7 @@ class StatusHistoryRead(ORMBaseSchema):
     from_status: str | None
     to_status: str
     changed_by_id: int
+    changed_by_name: str | None = None
+    changed_by_role: str | None = None
     remarks: str | None
     created_at: datetime

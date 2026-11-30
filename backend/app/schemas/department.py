@@ -31,8 +31,17 @@ class DepartmentUpdate(BaseModel):
     is_active: bool | None = None
 
 
+class DepartmentSummary(ORMBaseSchema):
+    """Public department summary returned by GET /departments and application details."""
+
+    id: int
+    name: str
+    code: str
+    description: str | None
+
+
 class DepartmentRead(ORMBaseSchema, DepartmentBase):
-    """Serialized department returned by API endpoints."""
+    """Full serialized department representation."""
 
     id: int
     created_at: datetime

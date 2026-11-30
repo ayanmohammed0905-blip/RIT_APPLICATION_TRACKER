@@ -27,16 +27,18 @@ rti-tracker/
 │   │   ├── env.py
 │   │   ├── script.py.mako
 │   │   └── versions/
-│   │       └── 20261130_0001_initial_schema.py
+│   │       ├── 20261130_0001_initial_schema.py
+│   │       ├── 20261130_0002_step3_application_fields.py
+│   │       └── 20261130_0003_step4_attachments.py
 │   ├── app/
 │   │   ├── main.py
-│   │   ├── core/          # Config (Pydantic Settings), DB engine/session, JWT, RBAC deps
-│   │   ├── models/        # users, departments, applications, assignments, replies, appeals, status_history
+│   │   ├── core/          # Config, DB engine/session, JWT, RBAC deps
+│   │   ├── models/        # users, departments, applications, assignments, attachments, replies, appeals, status_history
 │   │   ├── schemas/       # Pydantic v2 request/response schemas
-│   │   ├── services/      # Status transition audit logging & SMTP email helper
-│   │   ├── routers/       # FastAPI route modules (health, auth, users)
+│   │   ├── services/      # Workflow/SLA logic, access scoping, Mailpit async email
+│   │   ├── routers/       # health, auth, users, departments, applications, attachments, stats
 │   │   └── scripts/       # Idempotent database seed script
-│   └── tests/             # Pytest suite for auth & RBAC
+│   └── tests/             # Pytest suite (auth, workflow, attachments, SLA stats)
 └── frontend/
     ├── Dockerfile
     ├── package.json
@@ -89,7 +91,7 @@ Make sure **Docker Desktop** is running, then open PowerShell inside the `rti-tr
    - **Frontend:** http://localhost:5173
    - **Backend Swagger Docs:** http://localhost:8000/docs
    - **Health Check:** http://localhost:8000/api/v1/health
-   - **Mailpit Web UI:** http://localhost:8025
+   - **Mailpit Web UI (inspect outgoing notification emails):** http://localhost:8025
 
 8. **View logs or stop containers when finished:**
 
@@ -102,14 +104,33 @@ Make sure **Docker Desktop** is running, then open PowerShell inside the `rti-tr
 
 Base prefix: `/api/v1`
 
-| Method | Path                 | Access       | Description |
-| ------ | -------------------- | ------------ | ----------- |
-| `GET`  | `/api/v1/health`     | Public       | Service and MySQL connectivity check |
-| `POST` | `/api/v1/auth/register` | Public    | Register a new `citizen` account (`name`, `email`, `password` >= 8 chars, `phone`) |
-| `POST` | `/api/v1/auth/login` | Public       | Authenticate and receive JWT `access_token` + user summary (`id`, `name`, `role`) |
-| `GET`  | `/api/v1/auth/me`    | Authenticated | Return current authenticated user profile |
-| `POST` | `/api/v1/users`      | `admin` only | Create an `officer` or `admin` user (with `department_id`) |
-| `GET`  | `/api/v1/users`      | `admin` only | List users with optional `?role=` query filter |
+### Health, Auth & Users
+| Method | Path                    | Access        | Description |
+| ------ | ----------------------- | ------------- | ----------- |
+| `GET`  | `/api/v1/health`        | Public        | Service and MySQL connectivity check |
+| `POST` | `/api/v1/auth/register` | Public        | Register a `citizen` account (`name`, `email`, `password` >= 8 chars, `phone`) |
+| `POST` | `/api/v1/auth/login`    | Public        | Authenticate and receive JWT `access_token` + user summary (`id`, `name`, `role`) |
+| `GET`  | `/api/v1/auth/me`       | Authenticated | Return current authenticated user profile |
+| `POST` | `/api/v1/users`         | `admin` only  | Create an `officer` or `admin` user (with `department_id`) |
+| `GET`  | `/api/v1/users`         | `admin` only  | List users with optional `?role=` query filter |
+
+### Departments & RTI Application Workflow
+| Method  | Path                                | Access           | Description |
+| ------- | ----------------------------------- | ---------------- | ----------- |
+| `GET`   | `/api/v1/departments`               | Public           | List active departments (`id`, `name`, `code`, `description`) |
+| `POST`  | `/api/v1/applications`              | `citizen` only   | File a new RTI (`RTI-YYYY-XXXXX`, 30-day or 48h `is_urgent` due date, initial `status_history`, Mailpit email) |
+| `GET`   | `/api/v1/applications`              | Authenticated    | Role-scoped paginated list (`skip`, `limit`, `status`, `department_id`, `search`, `overdue_only`) |
+| `GET`   | `/api/v1/applications/{id}`         | Role-scoped      | Full details with `department`, `assigned_officer`, `attachments`, SLA flags, and chronological `status_history` |
+| `PATCH` | `/api/v1/applications/{id}/assign`  | `admin` only     | Assign a PIO officer, transition `submitted` -> `assigned`, log `status_history`, notify citizen |
+| `PATCH` | `/api/v1/applications/{id}/status`  | `officer`/`admin`| Transition status with mandatory `remarks`/`response_text`, block invalid/terminal transitions, log `status_history`, notify citizen |
+
+### Attachments & SLA Dashboard Stats
+| Method | Path                                      | Access        | Description |
+| ------ | ----------------------------------------- | ------------- | ----------- |
+| `POST` | `/api/v1/applications/{id}/attachments`   | Role-scoped   | Multipart upload (`PDF`, `PNG`, `JPG`, `JPEG`, `DOCX`, max 10 MB) |
+| `GET`  | `/api/v1/applications/{id}/attachments`   | Role-scoped   | List attachments for an application |
+| `GET`  | `/api/v1/attachments/{id}/download`       | Role-scoped   | Authorized `FileResponse` download with original filename |
+| `GET`  | `/api/v1/stats/summary`                   | Authenticated | Role-scoped counts (`total`, `submitted`, `assigned`, `under_review`, `info_requested`, `approved`, `rejected`, `closed`, `overdue`) |
 
 ## Seeded Accounts
 
