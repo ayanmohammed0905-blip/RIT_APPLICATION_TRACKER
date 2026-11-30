@@ -1,5 +1,6 @@
 """Application settings loaded from environment variables via Pydantic Settings."""
 
+import json
 from functools import lru_cache
 from urllib.parse import quote_plus
 
@@ -22,8 +23,9 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     DEBUG: bool = False
     API_V1_PREFIX: str = "/api/v1"
-    BACKEND_CORS_ORIGINS: list[str] = Field(
-        default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
+    CORS_ORIGINS: str = Field(
+        default="http://localhost:5173",
+        validation_alias=AliasChoices("CORS_ORIGINS", "BACKEND_CORS_ORIGINS"),
     )
 
     # JWT Authentication
@@ -58,13 +60,29 @@ class Settings(BaseSettings):
     SMTP_FROM_NAME: str = "RTI Application Tracker"
 
     # File Uploads
-    UPLOAD_DIR: str = "/app/uploads"
+    UPLOAD_DIR: str = "uploads"
     MAX_UPLOAD_SIZE_BYTES: int = 10 * 1024 * 1024  # 10 MB
 
     # RTI Statutory SLA Defaults
     RTI_DEFAULT_DUE_DAYS: int = 30
     RTI_LIFE_LIBERTY_HOURS: int = 48
     RTI_FIRST_APPEAL_DAYS: int = 30
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def cors_origins_list(self) -> list[str]:
+        """Parse comma-separated or JSON-array CORS_ORIGINS into a clean list."""
+        raw = self.CORS_ORIGINS.strip()
+        if not raw:
+            return []
+        if raw.startswith("["):
+            try:
+                parsed = json.loads(raw)
+                if isinstance(parsed, list):
+                    return [str(item).strip() for item in parsed if str(item).strip()]
+            except json.JSONDecodeError:
+                pass
+        return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
     @computed_field  # type: ignore[prop-decorator]
     @property

@@ -1,6 +1,9 @@
 """FastAPI application entrypoint for RTI Application Tracker."""
 
 import logging
+import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -20,17 +23,27 @@ from app.routers.users import router as users_router
 logger = logging.getLogger(__name__)
 settings = get_settings()
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """Ensure local/container upload directory exists on startup."""
+    os.makedirs("uploads", exist_ok=True)
+    os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
+    yield
+
+
 app = FastAPI(
     title=settings.APP_NAME,
     version="0.1.0",
     description="Right to Information (RTI) Application, PIO Response, and Deadline Tracker API.",
     docs_url="/docs",
     redoc_url="/redoc",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.BACKEND_CORS_ORIGINS,
+    allow_origins=settings.cors_origins_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

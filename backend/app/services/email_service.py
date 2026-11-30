@@ -18,16 +18,20 @@ async def send_email(
     html_body: str | None = None,
 ) -> bool:
     """Send a multipart plain-text/HTML email asynchronously via aiosmtplib."""
-    settings = get_settings()
-    msg = EmailMessage()
-    msg["Subject"] = subject
-    msg["From"] = f"{settings.SMTP_FROM_NAME} <{settings.SMTP_FROM}>"
-    msg["To"] = to_email
-    msg.set_content(text_body)
-    if html_body:
-        msg.add_alternative(html_body, subtype="html")
-
     try:
+        settings = get_settings()
+        if not settings.SMTP_HOST or not settings.SMTP_HOST.strip():
+            logger.warning("SMTP_HOST is not configured; skipping email to %s", to_email)
+            return False
+
+        msg = EmailMessage()
+        msg["Subject"] = subject
+        msg["From"] = f"{settings.SMTP_FROM_NAME} <{settings.SMTP_FROM}>"
+        msg["To"] = to_email
+        msg.set_content(text_body)
+        if html_body:
+            msg.add_alternative(html_body, subtype="html")
+
         kwargs: dict[str, object] = {
             "hostname": settings.SMTP_HOST,
             "port": settings.SMTP_PORT,
