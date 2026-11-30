@@ -25,31 +25,31 @@ SEED_DEPARTMENTS: list[dict[str, str]] = [
         "code": "FIN",
         "name": "Department of Finance & Treasury",
         "description": "Public expenditure, budgets, audits, and procurement disclosures.",
-        "pio_email": "pio.finance@rti-tracker.local",
+        "pio_email": "pio.finance@rti.example.com",
     },
     {
         "code": "EDU",
         "name": "Department of School & Higher Education",
         "description": "Public schools, universities, scholarships, and examination boards.",
-        "pio_email": "pio.education@rti-tracker.local",
+        "pio_email": "pio.education@rti.example.com",
     },
     {
         "code": "HLT",
         "name": "Department of Health & Family Welfare",
         "description": "Government hospitals, medical supplies, and public health programs.",
-        "pio_email": "pio.health@rti-tracker.local",
+        "pio_email": "pio.health@rti.example.com",
     },
     {
         "code": "PWD",
         "name": "Public Works & Infrastructure Department",
         "description": "Roads, bridges, municipal construction tenders, and maintenance.",
-        "pio_email": "pio.pwd@rti-tracker.local",
+        "pio_email": "pio.pwd@rti.example.com",
     },
     {
         "code": "REV",
         "name": "Department of Revenue & Land Records",
         "description": "Land registry, mutation records, tax assessments, and certificates.",
-        "pio_email": "pio.revenue@rti-tracker.local",
+        "pio_email": "pio.revenue@rti.example.com",
     },
 ]
 
@@ -79,7 +79,7 @@ def build_seed_users(dept_map: dict[str, Department]) -> list[dict[str, object]]
         # 1 Admin
         {
             "full_name": "System Administrator",
-            "email": "admin@rti-tracker.local",
+            "email": "admin@rti.example.com",
             "phone": "+91-9000000001",
             "password": "Admin@1234",
             "role": UserRole.ADMIN,
@@ -89,7 +89,7 @@ def build_seed_users(dept_map: dict[str, Department]) -> list[dict[str, object]]
         # 3 Officers (PIOs)
         {
             "full_name": "Meera Kulkarni (PIO - Finance)",
-            "email": "pio.finance@rti-tracker.local",
+            "email": "pio.finance@rti.example.com",
             "phone": "+91-9000000101",
             "password": "Officer@1234",
             "role": UserRole.OFFICER,
@@ -98,7 +98,7 @@ def build_seed_users(dept_map: dict[str, Department]) -> list[dict[str, object]]
         },
         {
             "full_name": "Rajeshwar Nair (PIO - Education)",
-            "email": "pio.education@rti-tracker.local",
+            "email": "pio.education@rti.example.com",
             "phone": "+91-9000000102",
             "password": "Officer@1234",
             "role": UserRole.OFFICER,
@@ -107,7 +107,7 @@ def build_seed_users(dept_map: dict[str, Department]) -> list[dict[str, object]]
         },
         {
             "full_name": "Dr. Ananya Sen (PIO - Health)",
-            "email": "pio.health@rti-tracker.local",
+            "email": "pio.health@rti.example.com",
             "phone": "+91-9000000103",
             "password": "Officer@1234",
             "role": UserRole.OFFICER,

@@ -13,9 +13,18 @@ from app.schemas.common import HealthResponse, MessageResponse, ORMBaseSchema
 from app.schemas.department import DepartmentCreate, DepartmentRead, DepartmentUpdate
 from app.schemas.reply import ReplyCreate, ReplyRead
 from app.schemas.status_history import StatusHistoryRead
-from app.schemas.user import LoginRequest, TokenResponse, UserCreate, UserRead, UserUpdate
+from app.schemas.user import (
+    AdminUserCreate,
+    LoginRequest,
+    LoginUserSummary,
+    RegisterRequest,
+    TokenResponse,
+    UserRead,
+    UserUpdate,
+)
 
 __all__ = [
+    "AdminUserCreate",
     "AppealCreate",
     "AppealDecisionUpdate",
     "AppealRead",
@@ -31,13 +40,14 @@ __all__ = [
     "DepartmentUpdate",
     "HealthResponse",
     "LoginRequest",
+    "LoginUserSummary",
     "MessageResponse",
     "ORMBaseSchema",
+    "RegisterRequest",
     "ReplyCreate",
     "ReplyRead",
     "StatusHistoryRead",
     "TokenResponse",
-    "UserCreate",
     "UserRead",
     "UserUpdate",
 ]

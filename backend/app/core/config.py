@@ -3,7 +3,7 @@
 from functools import lru_cache
 from urllib.parse import quote_plus
 
-from pydantic import Field, computed_field
+from pydantic import AliasChoices, Field, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,8 +27,14 @@ class Settings(BaseSettings):
     )
 
     # JWT Authentication
-    JWT_SECRET_KEY: str = "change-me-to-a-secure-random-secret-key-at-least-32-chars"
-    JWT_ALGORITHM: str = "HS256"
+    SECRET_KEY: str = Field(
+        default="change-me-to-a-secure-random-secret-key-at-least-32-chars",
+        validation_alias=AliasChoices("SECRET_KEY", "JWT_SECRET_KEY"),
+    )
+    ALGORITHM: str = Field(
+        default="HS256",
+        validation_alias=AliasChoices("ALGORITHM", "JWT_ALGORITHM"),
+    )
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
     # MySQL 8 Database
@@ -45,7 +51,7 @@ class Settings(BaseSettings):
     SMTP_USERNAME: str = ""
     SMTP_PASSWORD: str = ""
     SMTP_USE_TLS: bool = False
-    SMTP_FROM_EMAIL: str = "noreply@rti-tracker.local"
+    SMTP_FROM_EMAIL: str = "noreply@rti.example.com"
     SMTP_FROM_NAME: str = "RTI Application Tracker"
 
     # RTI Statutory SLA Defaults
